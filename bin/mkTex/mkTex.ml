@@ -5,6 +5,8 @@ module Driver = Geneweb_db.Driver
 
 type _name = string * string
 
+let ( // ) = Filename.concat
+
 (* TODO suppress (pages liées) and (modifier) in m=NOTES *)
 (* TODO suppress "base chausey ..." *)
 
@@ -1486,6 +1488,9 @@ let protect_tex_braces body =
   Buffer.contents buf
 
 let process_html conf base och body =
+  if Sutil.contains body "Matignonxxxx" then
+    Printf.eprintf "\nBody:\n %s\n"
+      (String.sub body 0 (min (String.length body) 100));
   let open Markup in
   (* protect { and } in tex spans before the HTML parser discards them *)
   let body = protect_tex_braces body in
@@ -1695,6 +1700,10 @@ let rec one_command conf base och line =
         else !basename
       in
       let bdir = Filename.concat !bases (bname ^ ".gwb") in
+      let reorg =
+        Sys.file_exists
+          (!bases // (bname ^ ".gwb") // "config" // (bname ^ ".gwf"))
+      in
       (* Fonction pour convertir le temps en un format lisible *)
       let format_time time =
         let tm = Unix.localtime time in
@@ -1706,7 +1715,10 @@ let rec one_command conf base och line =
          let access_time = stats.st_atime in
          output_string och
            (Format.sprintf
-              "Le dernier accès à la base \\textbf{%s} a eu lieu le: %s" bname
+              "Le dernier accès à la base \\textbf{%s} (mode : %s) a eu lieu \
+               le: %s"
+              bname
+              (if reorg then "reorg" else "legacy")
               (format_time access_time))
        with Unix.Unix_error (err, _, _) ->
          output_string och
@@ -2793,7 +2805,11 @@ let main () =
   (* TODO find a way to open base remotely *)
   try
     Driver.with_database bname @@ fun base ->
-    Printf.eprintf "Base %s is open\n" bname;
+    let reorg =
+      Sys.file_exists ((bname ^ ".gwb") // "config" // (bname ^ ".gwf"))
+    in
+    Printf.eprintf "Base %s is open, mode %s\n" bname
+      (if reorg then "reorg" else "legacy");
     flush stderr;
     let och = if !gwtest then Stdlib.stderr else open_out fname_out in
     let ic = open_in_bin fname_in in
