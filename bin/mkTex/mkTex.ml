@@ -709,18 +709,37 @@ let rec process_tree_cumul conf base och cumul tree (row, col) =
             None
         with
         | Some (fn, sn, ocn, _sp, index_s) ->
-            let test_hl =
-              Format.sprintf "(%s, %s%s)" sn fn
-                (if ocn <> 0 then Format.sprintf " (%d)" ocn else "")
-            in
-            if conf.debug >= 2 then
-              Printf.eprintf "tag_a hl test = [%s]\n%!" (norm_hl test_hl);
-            if m = "CAL" then content
-            else if Sutil.contains content "includegraphics" then
-              "{\\bf " ^ content ^ "}"
-            else if List.mem (norm_hl test_hl) conf.highlights then
-              "{\\hl {\\bf " ^ content ^ "}}"
-            else "{\\bf " ^ content ^ "}" ^ index_s
+            if Sutil.contains content "includegraphics" then
+              (* This <a> wraps an <img> (the portrait link inside
+                 cellitem's <div>...<a><img></a></div>, with no s= param
+                 of its own so it fell through to the person branch):
+                 `content` already holds the correctly rendered
+                 \includegraphics from get_child's recursion into
+                 tag_img. It must be returned as-is, NOT replaced by the
+                 person's bold name - the old code shadowed `content`
+                 with "sn, fn" and then tested THAT for "includegraphics"
+                 (which can never match), so it always fell through to
+                 printing the bold name here. cellitem's portrait
+                 detection then picked up this bold name as if it were
+                 the picture and stacked it above the real name line,
+                 duplicating the person's name in every tree cell that
+                 has a portrait placeholder. *)
+              content
+            else
+              let test_hl =
+                Format.sprintf "(%s, %s%s)" sn fn
+                  (if ocn <> 0 then Format.sprintf " (%d)" ocn else "")
+              in
+              let content =
+                Format.sprintf "%s, %s%s" sn fn
+                  (if ocn <> 0 then Format.sprintf " (%d)" ocn else "")
+              in
+              if conf.debug >= 2 then
+                Printf.eprintf "tag_a hl test = [%s]\n%!" (norm_hl test_hl);
+              if m = "CAL" then content
+              else if List.mem (norm_hl test_hl) conf.highlights then
+                "{\\hl {\\bf " ^ content ^ "}}"
+              else "{\\bf " ^ content ^ "}" ^ index_s
         | None -> "{\\bf " ^ content ^ "}"
   in
 
@@ -1897,10 +1916,12 @@ let rec one_command conf base och line =
             in
             let fn = part 0 and sn = part 1 in
             let oc = part 2 in
-            let base = [ fn ^ " " ^ sn; sn ^ " " ^ fn ] in
             if oc <> "" && oc <> "0" then
-              base @ [ fn ^ " " ^ sn ^ " " ^ oc; sn ^ " " ^ fn ^ " " ^ oc ]
-            else base
+              (* oc given: keep ONLY the oc-qualified forms, so the highlight
+                 targets that one homonym and does not also match the oc=0
+                 person, whose rendered test_hl never carries an "(oc)". *)
+              [ fn ^ " " ^ sn ^ " " ^ oc; sn ^ " " ^ fn ^ " " ^ oc ]
+            else [ fn ^ " " ^ sn; sn ^ " " ^ fn ]
           else
             let words =
               String.split_on_char ' ' param |> List.filter (fun x -> x <> "")
