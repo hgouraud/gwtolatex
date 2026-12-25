@@ -93,9 +93,14 @@ Le fiche de Maurice n'est pas disponible (pour démonstration)!!
 <x LaTeX \newpage>
 <a href="http://127.0.0.1:2317/%%%BASE%%%?m=A&p=alexandre&n=dupont&v=3&siblings=on&notes=on&t=T&after=&before=&dag=on&templ=tex&w=%%%PASSWD%%%">Arbre ascendant d'Alexandre Dupont</a>
 <x LaTeX \label{relation}>
-<x Sideways on>
-<a href="http://127.0.0.1:2317/%%%BASE%%%?em=R;ep=alexandre;en=dupont;m=NG;select=input;fn=;sn=;n=sebastien+durand;bd=0;color=;et=S;image=off;w=%%%PASSWD%%%;dag=on;templ=tex">Chemin entre Alexandre Dupont et Sébastien Durand</a>
-\index{Dupont, Alexandre},\index{Durand, Sébastien}
+<x Sideways off>
+<a href="http://127.0.0.1:2317/%%%BASE%%%?em=R&ep=alexandre&en=dupont&m=NG&select=input&fn=&sn=&n=caroline+martin&bd=0&color=&et=S&image=off&w=%%%PASSWD%%%&dag=on&templ=tex">Chemin entre Alexandre Dupont et Caroline Martin</a>
+\index{Dupont, Alexandre},\index{Martin, Gaspard}
+<x Section Chemin suivant entre Alexandre Dupont et Caroline Martin>
+Le logiciel GeneWeb permet de parcourir successivement tous les chemins entre deux personnes.
+\par
+<b href="http://127.0.0.1:2317/%%%BASE%%%?em=R&ep=alexandre&en=dupont&p=caroline&n=martin&et=S&pef0=jean&nef0=martin&bd=0&color=&et=S&image=off&w=%%%PASSWD%%%&dag=on&templ=tex">Chemin suivant entre Alexandre Dupont et Caroline Martin</a>
+<a href="http://127.0.0.1:2317/%%%BASE%%%?p=jean;n=xxxx;oc=0;templ=tex;w=%%%PASSWD%%%">Test personne inconnue </a>
 
 %%%%%%%%%%%%%%%%%%
 % Standard tail of document

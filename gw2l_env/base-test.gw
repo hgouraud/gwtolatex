@@ -1,77 +1,16 @@
 encoding: utf-8
-gwplus
+gwplus 2
 
 fam Dupont Lucien 0 + Durand Marie {Marie_Léonie} #src Chambergeot 1843 #bp Donville_(Manche) 1928
-fevt
-#marr 
-end fevt
 beg
 - f Marie_Marguerite #src Chambergeot <1871 0 #dp en_bas_âge
 - f Marie 1872 1945
-- h Léon #occu capitaine_au_long_cours #src Chambergeot,_Alain_Hervé 1874 25/2/1939
-- h Henri 1876 10/1/1969 #dp Granville_(Manche) #ds Tombe,_cimetière_Notre_Dame,_Granville
-- h Emile #occu capitaine_au_Long_Cours #src Chambergeot,_JMT 1878 1955
-- h Jacques 1883 1960
-- h Jean {Maurice_Pierre} 13/11/1886 #bp Granville_(Manche) #bs AD_p79/301 13/10/1971 #dp Caen_(Calvados) #ds AD_p79/301
+- m Léon #occu capitaine_au_long_cours #src Chambergeot,_Alain_Hervé 1874 25/2/1939
+- m Henri 1876 10/1/1969 #dp Granville_(Manche) #ds Tombe,_cimetière_Notre_Dame,_Granville
+- m Emile #occu capitaine_au_Long_Cours #src Chambergeot,_JMT 1874 25/2/1939
+- m Jacques 1883 1960
+- m Jean {Maurice_Pierre} 1878 #bp Granville_(Manche) #bs AD_p79/301 1955 #dp Caen_(Calvados) #ds AD_p79/301
 end
-
-fam Dupont Léon + Durand Alice 0
-fevt
-#marr 
-end fevt
-beg
-- h Antoine 0
-end
-
-fam Durand Edouard + Durand Georgette 0
-fevt
-#marr 
-end fevt
-beg
-- f Antoinette 0
-- h Jules 0
-end
-
-
-fam Dupont Maurice + Durand Antoinette
-fevt
-#marr 
-end fevt
-beg
-- h Marcel 0
-end
-
-fam Dupont Antoine + Martin Isabelle 0
-fevt
-#marr 
-end fevt
-beg
-- h Alexandre 0
-end
-
-fam Dupont Marcel + Durand Sylvie 0
-fevt
-#marr 
-end fevt
-beg
-- h Alain 0
-end
-
-fam Durand Jules + Gaudin Augustine 0
-fevt
-#marr 
-end fevt
-beg
-- h Sébastien 0
-end
-
-notes Durand Marie
-beg
-Une 
-<a href="%sm=IM;s=marie-emile.jpg">photo</a> avec son fils [[Emile/Dupont/Emile]].
-
-Comment.
-end notes
 
 notes Dupont Emile
 beg
@@ -106,50 +45,71 @@ Sur cette <a href="%sm=IM;s=jean-jacques-emile.jpg">photo-1</a>, en compagine de
 [[Emile/Dupont/Emile]] et [[Jean/Dupont/Jean]].
 end notes
 
-pevt Dupont Marie_Marguerite
-#birt <1871
-#deat  #p en_bas_âge
-end pevt
+notes Durand Marie
+beg
+Une
+<a href="%sm=IM;s=marie-emile.jpg">photo</a> avec son fils [[Emile/Dupont/Emile]].
 
-pevt Dupont Marie
-#birt 1872
-#deat 1945
-end pevt
-
-pevt Dupont Emile
-#birt 1874
-#deat 25/2/1939
-end pevt
-
-pevt Dupont Henri
-#birt 1876
-#deat 10/1/1969 #p Granville_(Manche) #s Tombe,_cimetière_Notre_Dame,_Granville
-end pevt
+Comment.
+end notes
 
 pevt Dupont Jean
-#birt 1878
-#deat 1955
+#deat
 note Je lis 1955 sur sa tombe
 end pevt
 
-pevt Dupont Jacques
-#birt 1883
-#deat 1960
-end pevt
+fam Dupont Léon + Durand Alice 0
+beg
+- m Antoine
+end
 
-pevt Dupont Maurice
-#birt 13/11/1886 #p Granville_(Manche) #s AD_p79/301
-#deat 13/10/1971 #p Caen_(Calvados) #s AD_p79/301
-end pevt
+fam Durand Edouard 0 + Durand Georgette 0
+beg
+- f Antoinette
+- m Jules
+end
 
-pevt Durand Marie
-#birt 1843 #p Donville_(Manche)
-#deat 1928
-end pevt
+fam Dupont Maurice 13/11/1886 #bp Granville_(Manche) #bs AD_p79/301 13/10/1971 #dp Caen_(Calvados) #ds AD_p79/301 + Durand Antoinette
+beg
+- m Marcel
+end
 
+fam Dupont Antoine + Martin Isabelle
+beg
+- m Alexandre
+end
+
+fam Dupont Marcel + Durand Sylvie 0
+beg
+- m Alain
+end
+
+fam Durand Jules + Gaudin Augustine 0
+beg
+- m Sébastien
+end
+
+fam Martin Jean 0 + Bataille Germaine 0
+beg
+- f Isabelle
+- m Gaspard
+end
+
+fam Martin Gaspard + Le_Mut Martine
+beg
+- f Caroline
+end
+
+fam Le_Mut Henri 0 + Dupont Marie
+beg
+- f Martine
+end
+
+# extended page "page-liee-test" used by:
+#  - person "Emile.0 Dupont"
 page-ext page-liee-test
   TITLE=Page liée test
-    
+
   Contenu d'une page test<br>
   <img SRC="%sm=IM;s=diplodocus.jpg">
 
@@ -164,5 +124,3 @@ page-ext page-liee-test
   <span style="display:none" mode="tex">\index[N, test]</span>
   (<small>source photo [[Emile/Dupont]]</small>).
 end page-ext
-
-

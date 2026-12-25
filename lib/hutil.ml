@@ -210,5 +210,5 @@ let geneweb_alert body =
           | Some i -> (
               match String.index_from_opt body i '<' with
               | None -> None
-              | Some j -> Some (String.trim (String.sub body (i + 1) (j - i - 1)))
-              )))
+              | Some j ->
+                  Some (String.trim (String.sub body (i + 1) (j - i - 1))))))
