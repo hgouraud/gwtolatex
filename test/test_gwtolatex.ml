@@ -217,5 +217,13 @@ let suite =
              test "\\item A, voir B, Bob, 3" "\\item A" "voir B, Bob" "" [ "3" ];
              test "\\item Phare, 26" "\\item Phare" "" "" [ "26" ];
              test "\\indexspace" "" "" "" [] );
+           ( "escape_text" >:: fun _ ->
+             let test aaa bbb =
+               assert_equal ~printer:(fun s -> s) aaa (Lutil.escape_text bbb)
+             in
+             test "A \\& B" "A & B";
+             test "A \\& B" "A \\& B";
+             test "50\\% \\#1 a\\_b x\\^{}2" "50% #1 a_b x^2";
+             test "Jean, Émile" "Jean, Émile" );
          ];
   ]

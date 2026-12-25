@@ -113,7 +113,8 @@ let build_by_credit records =
     (fun credit ->
       let nums = Hashtbl.find tbl credit |> List.sort_uniq compare_number in
       Buffer.add_string buf
-        (Format.sprintf "\\par\\noindent \\textbf{%s}~: %s.\n" credit
+        (Format.sprintf "\\par\\noindent \\textbf{%s}~: %s.\n"
+           (Lutil.escape_text credit)
            (String.concat ", " nums)))
     credits;
   Buffer.contents buf

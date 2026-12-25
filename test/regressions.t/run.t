@@ -30,6 +30,7 @@ mkUpdImgl keeps empty lines, and does not need the data of mkNewGw.
   un
   
   deux
+  «\,R\&D, 50\% d'image\_1\,»
   \ref{img_ref_7.4.1.2}.2 page \pageref{img_ref_7.4.1.2};
 
 But not before a line break: LaTeX has no line to end after an empty line.
@@ -54,6 +55,15 @@ mkUpdImgl fails, without leaving a truncated file, on an unknown image.
   [1]
   $ ls tmp/f.tmp 2> /dev/null
   [2]
+
+Credits are plain text, not LaTeX.
+
+  $ printf '%%%%%%PHOTOCREDITS%%%%%%\n' > tmp/f.tex
+  $ printf 'photo\tl\t1\t1.1.1\tf.jpg\tA & B, my_site\n' > tmp/f.pcredits
+  $ mkPhotoCredits -family f 2> /dev/null
+  $ cat tmp/f.tex
+  \par\noindent \textbf{A \& B, my\_site}~: 1.1.1.
+  
 
 Tools report their failures.
 

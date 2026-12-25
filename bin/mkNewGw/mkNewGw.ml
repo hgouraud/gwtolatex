@@ -275,7 +275,8 @@ let print_img_list oc (key : MkImgDict.key) images_l dict1 dict2 =
         {|
 <span style="display:none" mode="tex">
 \medskip
-\textit[Présent(e) aussi sur %s |})
+\textit[Présent(e) aussi sur %s
+|})
        (if List.length images_l = 1 then "la photo" else "les photos"));
   let rec loop images_l =
     match images_l with
@@ -289,14 +290,11 @@ let print_img_list oc (key : MkImgDict.key) images_l dict1 dict2 =
             anx_img_list)
         else ()
     | image_id :: images_l ->
-        let anx_page, desc, _fname, _key_l, _key_l_2, _image_occ =
-          Hashtbl.find dict1 image_id
-        in
-        if anx_page = 0 || true then (
-          output_string oc
-            (Format.sprintf "« %s »\n(%s)" desc
-               (Format.sprintf "IMGID %d %s" image_id key_str));
-          if List.length images_l > 0 then output_string oc ";\n");
+        (* mkUpdImgl replaces this line by the description of the image and its
+           page numbers. The description is not written here: it would have to
+           go through the wiki and HTML syntax of the notes. *)
+        output_string oc (Format.sprintf "(IMGID %d %s)" image_id key_str);
+        if List.length images_l > 0 then output_string oc ";\n";
         loop images_l
   in
   loop images_l;

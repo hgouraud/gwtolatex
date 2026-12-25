@@ -1476,10 +1476,6 @@ let rec process_tree_cumul conf base och cumul tree (row, col) =
   in
   cumul ^ element
 
-let guillemets_latex content =
-  Str.global_replace (Str.regexp {|« |}) "«\\," content
-  |> Str.global_replace (Str.regexp {| »|}) "\\,»"
-
 (* Protect { and } everywhere in body before HTML parsing.
    The Markup HTML parser discards { and } since they are not valid HTML.
    We replace them with placeholder marker strings before parsing, then
@@ -1563,7 +1559,7 @@ let process_html conf base och body =
   if conf.debug > 0 then (
     Printf.eprintf "process_html: output (%s)\n" (chop_body 300 content);
     flush stderr);
-  let content = guillemets_latex content in
+  let content = Lutil.guillemets_latex content in
   output_string och content
 
 let bad_code c = c >= 400
@@ -2437,7 +2433,7 @@ let flush_page_credits och =
           let shown =
             if credit = "" then "sans crédit"
             else if credit = !prev then "idem"
-            else credit
+            else Lutil.escape_text credit
           in
           if credit <> "" then prev := credit;
           Format.sprintf "%s%s (%s)" word num shown)

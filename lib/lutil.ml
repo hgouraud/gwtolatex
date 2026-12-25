@@ -111,3 +111,23 @@ let escape str =
               ^ String.sub str1 i (j - i + 1)))
   in
   loop str ""
+
+(* Escape a plain text typed by the user in who_is_where.txt (description,
+   credit). A character already escaped by hand (\&) is left as it is. *)
+let escape_text str =
+  let b = Buffer.create (String.length str + 8) in
+  String.iteri
+    (fun i c ->
+      let escaped = i > 0 && str.[i - 1] = '\\' in
+      match c with
+      | ('&' | '%' | '#' | '_') when not escaped ->
+          Buffer.add_char b '\\';
+          Buffer.add_char b c
+      | '^' when not escaped -> Buffer.add_string b "\\^{}"
+      | c -> Buffer.add_char b c)
+    str;
+  Buffer.contents b
+
+let guillemets_latex content =
+  Str.global_replace (Str.regexp {|« |}) "«\\," content
+  |> Str.global_replace (Str.regexp {| »|}) "\\,»"

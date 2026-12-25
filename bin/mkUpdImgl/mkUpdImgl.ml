@@ -118,13 +118,16 @@ let process ich och dict1 img_ok_list =
           (* key may contain spaces: rejoin everything after index 2, strip trailing ')' *)
           let key_parts = List.filteri (fun i _ -> i >= 2) parts in
           let _key_str = String.concat " " key_parts |> Sutil.strip_c ')' in
-          let anx_page, _desc, _fname, _key_l, _key_l_2, image_occ =
+          let anx_page, desc, _fname, _key_l, _key_l_2, image_occ =
             match Hashtbl.find_opt dict1 image_id with
             | Some image -> image
             | None ->
                 failwith
                   (Printf.sprintf "image %d is not in who_is_where.txt" image_id)
           in
+          output_string och
+            (Format.sprintf "« %s »\n" (Lutil.escape_text desc)
+            |> Lutil.guillemets_latex);
           let rec loop image_occ =
             match image_occ with
             | [] ->
