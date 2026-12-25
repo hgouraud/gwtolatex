@@ -248,5 +248,10 @@ let suite =
                 Personne inconnue : a b<button></button></div>";
              test None "<main id=\"welcome\"><p>x</p>";
              test None "<div class=\"alert alert-danger\">x</div>" );
+           ( "literal" >:: fun _ ->
+             assert_equal
+               ~printer:(fun s -> s)
+               "{\\small\\ttfamily\\raggedright \\char92{}a\\{b\\}\\_\\%\\&\\allowbreak{}\\char59{}\\allowbreak{}é\\par}"
+               (Lutil.literal "\\a{b}_%&;é") );
          ];
   ]

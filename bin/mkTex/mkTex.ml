@@ -2247,11 +2247,13 @@ let one_http_call conf base och line =
                 | None -> process_html conf base och body
                 | Some alert ->
                     incr fetch_errors;
-                    Printf.eprintf "GeneWeb error for %s\n %s\n%!" shown_url
-                      alert;
+                    let shown_line = Sutil.hide_url_passwd line in
+                    Printf.eprintf "GeneWeb error: %s\n %s\n%!" alert
+                      shown_line;
                     output_string och
-                      (Format.sprintf "\\textbf{GeneWeb: %s}\\par\n"
-                         (Lutil.escape alert)))
+                      (Format.sprintf "\\par\\textbf{GeneWeb}: %s\\par\n%s\n"
+                         (Lutil.escape alert)
+                         (Lutil.literal shown_line)))
               else ()
           | Error (_, msg) ->
               incr fetch_errors;

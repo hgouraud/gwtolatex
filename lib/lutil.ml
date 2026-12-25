@@ -131,3 +131,23 @@ let escape_text str =
 let guillemets_latex content =
   Str.global_replace (Str.regexp {|« |}) "«\\," content
   |> Str.global_replace (Str.regexp {| »|}) "\\,»"
+
+(** Print [str] exactly as it is, like \verb, but with possible line breaks: a
+    GeneWeb url has no space. The characters made active by babel (; : ! ?) are
+    given by their code. *)
+let literal str =
+  let b = Buffer.create (2 * String.length str) in
+  String.iter
+    (function
+      | ('{' | '}' | '$' | '%' | '#' | '_') as c ->
+          Buffer.add_char b '\\';
+          Buffer.add_char b c
+      | '&' -> Buffer.add_string b "\\&\\allowbreak{}"
+      | (';' | '?') as c ->
+          Buffer.add_string b
+            (Format.sprintf "\\char%d{}\\allowbreak{}" (Char.code c))
+      | (':' | '!' | '\\' | '~' | '^' | '"' | '\'' | '`') as c ->
+          Buffer.add_string b (Format.sprintf "\\char%d{}" (Char.code c))
+      | c -> Buffer.add_char b c)
+    str;
+  Format.sprintf "{\\small\\ttfamily\\raggedright %s\\par}" (Buffer.contents b)
