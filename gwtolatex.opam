@@ -14,7 +14,6 @@ depends: [
   "dune" {>= "3.6"}
   "ezcurl"
   "ounit"
-  "unidecode" {= "0.2.0"}
   "odoc" {with-doc}
 ]
 build: [

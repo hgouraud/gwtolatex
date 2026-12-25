@@ -332,7 +332,7 @@ let main () =
   let bname = Filename.concat "." !basename in
   (* TODO find a way to open base remotely *)
   try
-    Driver.with_database bname @@ fun base ->
+    Driver.with_database (bname ^ ".gwb") @@ fun base ->
     if !verbose then Printf.eprintf "Build full list\n";
     let tmp = ref [] in
     Collection.iter

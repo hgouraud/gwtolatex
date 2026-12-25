@@ -3,7 +3,7 @@
 %if;has_parents;
 <begintable>
 <!-- grand parents -->
-%if;(max_anc_level>2)
+%if;(anc_v_max>2)
 	%if;father.has_parents;
         <cell>
         <cellitem>

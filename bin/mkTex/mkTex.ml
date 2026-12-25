@@ -2825,7 +2825,7 @@ let main () =
   let bname = !basename in
   (* TODO find a way to open base remotely *)
   try
-    Driver.with_database bname @@ fun base ->
+    Driver.with_database (bname ^ ".gwb") @@ fun base ->
     let reorg =
       Sys.file_exists ((bname ^ ".gwb") // "config" // (bname ^ ".gwf"))
     in

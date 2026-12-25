@@ -232,13 +232,13 @@
   \par%nl;
   %reset_count;
   %apply;descendants_by_list("self", "self", 0, xx, 0)%nl;
-  [*total]: %expr(count-1) [[person/persons]1@(c)]%sp;
+  [*total]: %expr(count-1) %if;(count>2)[person/persons]1%else;[person/persons]0%end;%sp;
   ([spouses not included]).
 %end;
 
 %apply;by_list%with;
-  %if;(bvar.max_desc_level = "")%apply;min(evar.v, max_desc_level, 12)
-  %else;%apply;min(evar.v, max_desc_level, bvar.max_desc_level)%end;
+  %if;(bvar.desc_v_max = "")%apply;min(evar.v, desc_v_max, 12)
+  %else;%apply;min(evar.v, desc_v_max, bvar.desc_v_max)%end;
 %end;
 
 </body>

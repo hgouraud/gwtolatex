@@ -232,8 +232,8 @@ let main () =
     let in_file = String.concat Filename.dir_sep [ !bases; base_new ^ ".gw" ] in
     let log_file = String.concat Filename.dir_sep [ "tmp"; "gwc.log" ] in
     let make_new_base =
-      Format.sprintf "%s %s -bd %s -f -o %s %s > %s" ocmlrparam gwc !bases
-        base_new in_file log_file
+      Format.sprintf "%s %s -bd %s -f -nowarn -o %s %s > %s" ocmlrparam gwc
+        !bases base_new in_file log_file
     in
     if !verbose then Printf.eprintf "Commd: %s\n" make_new_base;
     flush stderr;

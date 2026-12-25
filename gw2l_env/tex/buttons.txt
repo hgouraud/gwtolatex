@@ -7,9 +7,9 @@
             %else;%e.v;%end;
           %else;1%end;%in;
 %let;l_v;%if;(e.m="A")
-           %if;(bvar.max_anc_level="" or bvar.max_anc_level>l_v0)%l_v0;%else;%bvar.max_anc_level;%end;
+           %if;(bvar.anc_v_max="" or bvar.anc_v_max>l_v0)%l_v0;%else;%bvar.anc_v_max;%end;
          %elseif;(e.m="D")
-           %if;(bvar.max_desc_level="" or bvar.max_desc_level>l_v0)%l_v0;%else;%bvar.max_desc_level;%end;
+           %if;(bvar.desc_v_max="" or bvar.desc_v_max>l_v0)%l_v0;%else;%bvar.desc_v_max;%end;
          %end;%in;
 %( TODO: homogeneize e_v/l_v usage at last in ancsosa linked templates %)
 %let;e_v;%l_v;%in;
