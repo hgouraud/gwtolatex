@@ -191,7 +191,8 @@ let string_conf conf =
       Format.sprintf "  Launch parameters:\n";
       Format.sprintf "    bases = %s\n" conf.bases;
       Format.sprintf "    basename = %s\n" conf.basename;
-      Format.sprintf "    passwd = %s\n" conf.passwd;
+      Format.sprintf "    passwd = %s\n"
+        (if conf.passwd = "" then "" else Sutil.hidden);
       Format.sprintf "    family = %s\n" conf.family;
       Format.sprintf "    debug = %d\n" conf.debug;
       Format.sprintf "    verbose = %s\n"
@@ -1974,7 +1975,6 @@ let rec one_command conf base och line =
              let line = input_line ic |> Sutil.strip_nl in
              let line = Sutil.replace_str "%%%LIVRES%%%" !livres line in
              let line = Sutil.replace_str "%%%GW2L_DIST%%%" !gw2l_dist line in
-             let line = Sutil.replace_str "%%%PASSWD%%%" !passwd line in
              let line = Sutil.replace_str "%%%BASE%%%" !basename line in
              Buffer.add_string buf (strip_tr_sp line);
              Buffer.add_char buf '\n'
@@ -2002,7 +2002,6 @@ let rec one_command conf base och line =
              let line = input_line ic |> Sutil.strip_nl in
              let line = Sutil.replace_str "%%%LIVRES%%%" !livres line in
              let line = Sutil.replace_str "%%%GW2L_DIST%%%" !gw2l_dist line in
-             let line = Sutil.replace_str "%%%PASSWD%%%" !passwd line in
              let line = Sutil.replace_str "%%%BASE%%%" !basename line in
              let line = strip_tr_sp line in
              if String.length line >= 2 && line.[0] = '<' && line.[1] = 'x' then (
@@ -2208,9 +2207,11 @@ let one_http_call conf base och line =
   match extract_quoted line with
   | None ->
       Printf.eprintf "one_http_call: no quoted url in: %s\n%!"
-        (Lutil.escape line)
+        (Lutil.escape (Sutil.hide_url_passwd line))
   | Some url -> (
       let url = encode_url url in
+      (* never print the wizard password, above all not in the book *)
+      let shown_url = Sutil.hide_url_passwd url in
       let parts = String.split_on_char '?' url in
       if List.length parts > 1 then
         let evars =
@@ -2235,21 +2236,22 @@ let one_http_call conf base och line =
           | Ok { Ezcurl.code; body; _ } ->
               if bad_code code then (
                 incr fetch_errors;
-                Printf.eprintf "bad code when fetching %s: %d\n%!" url code;
+                Printf.eprintf "bad code when fetching %s: %d\n%!" shown_url
+                  code;
                 if not !gwtest then
                   output_string och
                     (Format.sprintf "Bad code when fetching %s: %d!\n"
-                       (Lutil.escape url) code))
+                       (Lutil.escape shown_url) code))
               else if not (!dry_run || !gwtest) then
                 process_html conf base och body
               else ()
           | Error (_, msg) ->
               incr fetch_errors;
-              Printf.eprintf "error when fetching %s\n %s\n%!" url
+              Printf.eprintf "error when fetching %s\n %s\n%!" shown_url
                 (Lutil.escape msg);
               output_string och
                 (Format.sprintf "Error when fetching %s:\n %s\n"
-                   (Lutil.escape url) (Lutil.escape msg)))
+                   (Lutil.escape shown_url) (Lutil.escape msg)))
 
 (** print all images mentioned in the notes of a person *)
 let print_images conf och images_list _key_str =
@@ -2448,7 +2450,13 @@ let process_one_line conf base _dict1 _dict2 och line =
   if line <> "" then
     let line = Sutil.replace_str "%%%LIVRES%%%" !livres line in
     let line = Sutil.replace_str "%%%BASE%%%" conf.basename line in
-    let line = Sutil.replace_str "%%%PASSWD%%%" conf.passwd line in
+    (* only the lines which query GeneWeb need the password: anything else
+       ends up in the book *)
+    let line =
+      if Sutil.start_with "<a" 0 line || Sutil.start_with "<b" 0 line then
+        Sutil.replace_str "%%%PASSWD%%%" conf.passwd line
+      else line
+    in
 
     let conf =
       match line.[0] with

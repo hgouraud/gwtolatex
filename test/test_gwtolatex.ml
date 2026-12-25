@@ -225,5 +225,17 @@ let suite =
              test "A \\& B" "A \\& B";
              test "50\\% \\#1 a\\_b x\\^{}2" "50% #1 a_b x^2";
              test "Jean, Émile" "Jean, Émile" );
+           ( "hide_url_passwd" >:: fun _ ->
+             let test aaa bbb =
+               assert_equal
+                 ~printer:(fun s -> s)
+                 aaa
+                 (Sutil.hide_url_passwd bbb)
+             in
+             test "http://h/b?p=a;w=***;n=b" "http://h/b?p=a;w=hg:pw%21;n=b";
+             test "<a href=\"b?w=***\">A</a>" "<a href=\"b?w=hg:pw\">A</a>";
+             test "b?p=a&w=***" "b?p=a&w=hg:pw";
+             test "b?p=a;w=;n=b" "b?p=a;w=;n=b";
+             test "b?view=x" "b?view=x" );
          ];
   ]

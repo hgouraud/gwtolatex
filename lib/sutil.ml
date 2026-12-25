@@ -483,3 +483,11 @@ let lower s =
       copy false j (Buff.mstore len t)
   in
   copy false 0 0
+
+let hidden = "***"
+
+(** Hide the password (w=user:passwd) of the GeneWeb urls present in [str] *)
+let hide_url_passwd str =
+  Str.global_replace
+    (Str.regexp "\\([?&;]w=\\)[^]&;\"'<> \t\n#}]+")
+    ("\\1" ^ hidden) str

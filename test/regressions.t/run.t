@@ -123,3 +123,12 @@ A page which could not be fetched: the book is made, but this is reported.
   1
   $ MKTEX_EXIT=2 book
   [1]
+
+The password is not shown by the verbose mode.
+
+  $ book -v -passwd hg:secret
+  $ grep -c secret log
+  0
+  [1]
+  $ grep -c 'passwd \*\*\*' log
+  3

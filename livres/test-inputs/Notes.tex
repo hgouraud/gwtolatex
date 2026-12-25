@@ -522,7 +522,7 @@ place les \cmd{\textbackslash begin/\textbackslash end\{multicols\}}. Nécessite
 \endfoot
 
 \cmd{Input} & Paramètre : chemin. Inclut un fichier (après substitution de
-\cmd{\%\%\%LIVRES\%\%\%}, \cmd{\%\%\%GW2L\_DIST\%\%\%}, \cmd{\%\%\%PASSWD\%\%\%},
+\cmd{\%\%\%LIVRES\%\%\%}, \cmd{\%\%\%GW2L\_DIST\%\%\%} et
 \cmd{\%\%\%BASE\%\%\%}). Un \cmd{.tex} est recopié \emph{verbatim} (macros,
 préambules) ; tout autre fichier (\cmd{.txt}\ldots) est traité comme du contenu
 GeneWeb : les lignes \cmd{<x \ldots>}/\cmd{<y \ldots>} sont dispatchées, le
@@ -837,9 +837,12 @@ et un dossier
 \verb|famille-input| contenant \verb|who-is-where.txt| (optionnel),
 le fichier (optionnel) \verb|Annexes.pdf|
 et les fichiers éventuels appelés avec la commande \verb|<x Input fichier>|.
-Dans ces fichiers, les chaines de caractères \verb|%%%LIVRES%%%|,
-\verb|%%%BASE%%%| et \verb|%%%PASSWD%%%| seront remplacées par les valeurs
-des paramètres \verb|-livres|, \verb|-base| et \verb|-passwd|.
+Dans ces fichiers, les chaines de caractères \verb|%%%LIVRES%%%| et
+\verb|%%%BASE%%%| seront remplacées par les valeurs des paramètres
+\verb|-livres| et \verb|-base|. Dans \verb|famille.txt|, la chaine
+\verb|%%%PASSWD%%%| est remplacée par la valeur de \verb|-passwd|, mais
+seulement dans les lignes \verb|<a ...>| et \verb|<b ...>|, pour que le mot de
+passe n'apparaisse jamais dans le livre.
 
 ATTENTION : la première étape du processus de fabrication du «\,livre\,»
 construit une nouvelle version de la base utilisée dans laquelle les

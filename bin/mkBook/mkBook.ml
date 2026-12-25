@@ -113,6 +113,18 @@ let main () =
     Sutil.version !base !family !debug;
   flush stderr;
 
+  let show_command cmd =
+    if !verbose then
+      let cmd =
+        if !passwd = "" then cmd
+        else
+          Sutil.replace_str ("-passwd " ^ !passwd)
+            ("-passwd " ^ Sutil.hidden)
+            cmd
+      in
+      Printf.eprintf "Commd: %s\n" cmd
+  in
+
   let print_chan channel =
     let rec loop () =
       let () = print_endline (input_line channel) in
@@ -204,7 +216,7 @@ let main () =
     let make_gw_file =
       Format.sprintf "%s %s -bd %s -o %s %s" ocmlrparam gwu !bases out !base
     in
-    if !verbose then Printf.eprintf "Commd: %s\n" make_gw_file;
+    show_command make_gw_file;
     flush stderr;
     let error = Sys.command make_gw_file in
     if error > 0 then (
@@ -219,7 +231,7 @@ let main () =
       Format.sprintf "%s %s %s\n" ocmlrparam make_new_gw
         (gw2l_options_for !base)
     in
-    if !verbose then Printf.eprintf "Commd: %s\n" make_new_gw_file;
+    show_command make_new_gw_file;
     flush stderr;
     let error = Sys.command make_new_gw_file in
     if error > 0 then (
@@ -237,7 +249,7 @@ let main () =
       Format.sprintf "%s %s -bd %s -f -nowarn -o %s %s > %s" ocmlrparam gwc
         !bases base_new in_file log_file
     in
-    if !verbose then Printf.eprintf "Commd: %s\n" make_new_base;
+    show_command make_new_base;
     flush stderr;
     let error = Sys.command make_new_base in
     if error > 0 then (
@@ -258,7 +270,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
   let make_tex_file =
     Format.sprintf "%s %s -o %s %s" ocmlrparam mkTex_exe out_file gw2l_options
   in
-  if !verbose then Printf.eprintf "Commd: %s\n" make_tex_file;
+  show_command make_tex_file;
   flush stderr;
   let error = Sys.command make_tex_file in
   (* some GeneWeb pages are missing: go on, but say so at the end *)
@@ -274,7 +286,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
   flush stderr;
   let mkUpdImgl_exe = Filename.concat !gw2l_dir "mkUpdImgl" in
   let upd_tex_file = Format.sprintf "%s  %s" mkUpdImgl_exe gw2l_options in
-  if !verbose then Printf.eprintf "Commd: %s\n" upd_tex_file;
+  show_command upd_tex_file;
   flush stderr;
   let error = Sys.command upd_tex_file in
   if error > 0 then (
@@ -311,7 +323,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
     Printf.sprintf "pdflatex -output-directory=%s %s %s" "tmp" mode
       (!family ^ ".tex")
   in
-  if !verbose then Printf.eprintf "Commd: %s\n" make_pdf_file;
+  show_command make_pdf_file;
   flush stderr;
   let error = Sys.command make_pdf_file in
   if error > 0 then (
@@ -326,7 +338,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
     let idx_file = String.concat Filename.dir_sep [ "tmp"; !family ^ ".idx" ] in
     (* makeindex does not like absolute paths! *)
     let make_index = Printf.sprintf "makeindex %s" idx_file in
-    if !verbose then Printf.eprintf "Commd: %s\n" make_index;
+    show_command make_index;
     flush stderr;
     let error = Sys.command make_index in
     if error > 0 then (
@@ -341,7 +353,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
     let tweek_index =
       Printf.sprintf "%s %s -family %s" ocmlrparam tweek_index_exe !family
     in
-    if !verbose then Printf.eprintf "Commd: %s\n" tweek_index;
+    show_command tweek_index;
     flush stderr;
     let error = Sys.command tweek_index in
     if error > 0 then (
@@ -362,7 +374,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
     Printf.sprintf "%s %s -family %s%s" ocmlrparam photo_credits_exe !family
       (if !verbose then " -v" else "")
   in
-  if !verbose then Printf.eprintf "Commd: %s\n" photo_credits;
+  show_command photo_credits;
   flush stderr;
   let error = Sys.command photo_credits in
   if error > 0 then (
