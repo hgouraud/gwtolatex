@@ -258,9 +258,10 @@ let replace x y str =
     str;
   Buffer.contents b
 
+(* literal replacement: neither sub1 nor sub2 is a regular expression *)
 let replace_str sub1 sub2 line =
   if String.length sub1 > 0 && String.length line > 0 then
-    Str.global_replace (Str.regexp sub1) sub2 line
+    Str.global_substitute (Str.regexp_string sub1) (fun _ -> sub2) line
   else line
 
 let replace_str2 sub1 sub2 line =

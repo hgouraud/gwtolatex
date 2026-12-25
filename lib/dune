@@ -5,4 +5,4 @@
  (preprocess
   (action
    (run %{bin:cppo} -D UNIX %{input-file})))
- (libraries ezcurl markup unidecode geneweb.db geneweb))
+ (libraries ezcurl markup geneweb.db geneweb))
