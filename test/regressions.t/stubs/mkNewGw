@@ -1,0 +1,3 @@
+#!/bin/sh
+. ./stubs/base_of.sh
+echo "mkNewGw $b" >> calls

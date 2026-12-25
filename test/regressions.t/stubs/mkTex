@@ -1,0 +1,5 @@
+#!/bin/sh
+. ./stubs/base_of.sh
+echo "mkTex $b" >> calls
+touch tmp/f.tex
+exit ${MKTEX_EXIT:-0}

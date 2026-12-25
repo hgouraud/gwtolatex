@@ -1,0 +1,10 @@
+#!/bin/sh
+# page numbers move until the third run
+n=$(($(cat tmp/runs 2> /dev/null || echo 0) + 1))
+echo $n > tmp/runs
+echo "pdflatex $n" >> calls
+[ $n -gt 3 ] && n=3
+echo "$n" > tmp/f.aux
+echo "$n" > tmp/f.toc
+echo "$n" > tmp/f.idx
+touch tmp/f.pdf

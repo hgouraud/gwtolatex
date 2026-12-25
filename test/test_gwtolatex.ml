@@ -191,5 +191,31 @@ let suite =
              test "abc&#38" "abc&#38";
              test "&def" "&#38;def";
              test "" "" );
+           ( "simple_tag with a paragraph break" >:: fun _ ->
+             let printer s = s in
+             assert_equal ~printer "\\textbf{a b}"
+               (Lutil.simple_tag_1 "b" "a b");
+             assert_equal ~printer "{\\bfseries a\n\nb}"
+               (Lutil.simple_tag_1 "b" "a\n\nb");
+             assert_equal ~printer "\\underline{a b}"
+               (Lutil.simple_tag_1 "u" "a\n\nb") );
+           ( "index entries" >:: fun _ ->
+             let test line surname first_name photo_id numbers =
+               let i = IndFile.parse_line line in
+               assert_equal ~printer:(String.concat "|")
+                 (surname :: first_name :: photo_id :: numbers)
+                 (i.surname :: i.first_name :: i.photo_id :: i.numbers)
+             in
+             test "\\item A, Bob, 5, 9" "\\item A" "Bob" "" [ "5"; "9" ];
+             (* the first reference is a range: entry was lost or garbled *)
+             test "\\item A, Bob, 12--14" "\\item A" "Bob" "" [ "12--14" ];
+             test "\\item A, Bob, 12--14, 20" "\\item A" "Bob" ""
+               [ "12--14"; "20" ];
+             test "\\item A, Bob, iv, 7" "\\item A" "Bob" "" [ "iv"; "7" ];
+             test "\\item A, Bob, photo 3.5.1, 12--14" "\\item A" "Bob" "3.5.1"
+               [ "12--14" ];
+             test "\\item A, voir B, Bob, 3" "\\item A" "voir B, Bob" "" [ "3" ];
+             test "\\item Phare, 26" "\\item Phare" "" "" [ "26" ];
+             test "\\indexspace" "" "" "" [] );
          ];
   ]

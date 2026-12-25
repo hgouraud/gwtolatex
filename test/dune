@@ -12,3 +12,10 @@
    (system "mkdir -p gw2l_dist; echo test > gw2l_dist/version.txt")
    (run ./test.exe)))
  (alias runtest))
+
+(cram
+ (deps
+  %{bin:mkBook}
+  %{bin:mkTweekInd}
+  %{bin:mkUpdImgl}
+  %{bin:mkPhotoCredits}))

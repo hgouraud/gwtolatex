@@ -1,0 +1,3 @@
+#!/bin/sh
+echo makeindex >> calls
+echo '\item Dupont, Alain, 5' > tmp/f.ind

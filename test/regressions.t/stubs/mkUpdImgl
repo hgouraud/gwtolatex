@@ -1,0 +1,4 @@
+#!/bin/sh
+. ./stubs/base_of.sh
+echo "mkUpdImgl $b" >> calls
+touch tmp/f.tmp
