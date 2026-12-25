@@ -76,7 +76,6 @@ Le fiche de Maurice n'est pas disponible (pour démonstration)!!
 <x Chapter Pages liées et arbres généalogiques>
 
 <x Section Pages liées>
-<x LaTeX \label{pageliee}>
 <x WideImages on>
 <a href="http://127.0.0.1:2317/%%%BASE%%%?m=NOTES&f=page-liee-test;templ=tex;w=%%%PASSWD%%%">Page liée test\label{pageliee}</a>
 <x WideImages off>
