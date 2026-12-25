@@ -21,7 +21,7 @@ Read Livres/family-input/index-groups.tex
 #
 *)
 
-type item = {
+type item = IndFile.item = {
   surname : string;
   first_name : string;
   photo_id : string;
@@ -171,138 +171,6 @@ let merge_index_file items =
 \end{theindex}
 *)
 
-let empty_item = { surname = ""; first_name = ""; photo_id = ""; numbers = [] }
-
-(* \item Abbé Delaby, voir Delaby, André, 26, 97, 103, 151, 164, 264, *)
-
-(** Function to parse a line and create an item *)
-let parse_line line =
-  let line =
-    if String.length line > 0 && line.[String.length line - 1] = ',' then
-      String.sub line 0 (String.length line - 1)
-    else line
-  in
-  let parts = String.split_on_char ',' line in
-  let parts = List.map String.trim parts in
-  let get_first_name limit =
-    let rec loop (i, acc) =
-      if i = List.length parts then acc
-      else if i < limit then loop (i + 1, List.nth parts i :: acc)
-      else acc
-    in
-    loop (1, []) |> List.rev |> String.concat ", "
-  in
-  let rec read_page_nbrs i acc =
-    if i = List.length parts then acc
-    else
-      let nbr = String.trim (List.nth parts i) in
-      if nbr <> "" then read_page_nbrs (i + 1) (nbr :: acc)
-      else read_page_nbrs (i + 1) acc
-  in
-  let get_photo_id_numbers numbers =
-    let first = List.nth numbers 0 in
-    if Mutil.contains first "photo " then
-      (String.sub first 6 (String.length first - 6), List.tl numbers)
-    else ("", numbers)
-  in
-  let rec find_index_of_string lst target index =
-    match lst with
-    | [] -> -1 (* Indicates that the target string was not found *)
-    | head :: tail ->
-        if Mutil.contains head target then index
-          (* Return the current index if the target string is found *)
-        else find_index_of_string tail target (index + 1)
-  in
-  (* FIXME Will fail with 12/34 and 12--34 *)
-  let is_integer_string s =
-    try
-      ignore (int_of_string s);
-      true
-    with Failure _ -> false
-  in
-  let rec find_index_of_integer_string lst index =
-    match lst with
-    | [] -> -1 (* Indicates that no integer string was found *)
-    | head :: tail ->
-        if is_integer_string head then index
-          (* Return the current index if an integer string is found *)
-        else find_index_of_integer_string tail (index + 1)
-  in
-  let photo_indx = find_index_of_string parts "photo" 0 in
-  let integer_indx = find_index_of_integer_string parts 0 in
-  match photo_indx with
-  | -1 -> (
-      match integer_indx with
-      | -1 | 0 -> empty_item
-      | 1 ->
-          {
-            surname = List.nth parts 0 |> String.trim;
-            first_name = "";
-            photo_id = "";
-            numbers = List.tl parts;
-          }
-      | _ ->
-          let first_name = get_first_name integer_indx in
-          let numbers = read_page_nbrs integer_indx [] |> List.rev in
-          let photo_id, numbers = get_photo_id_numbers numbers in
-          {
-            surname = List.nth parts 0 |> String.trim;
-            first_name;
-            photo_id;
-            numbers;
-          })
-  | _ -> (
-      match List.length parts with
-      | 2 ->
-          let numbers = read_page_nbrs photo_indx [] |> List.rev in
-          let photo_id, numbers = get_photo_id_numbers numbers in
-          {
-            surname = List.nth parts 0 |> String.trim;
-            first_name = "";
-            photo_id;
-            numbers;
-          }
-      | _ ->
-          let numbers = read_page_nbrs photo_indx [] |> List.rev in
-          let photo_id, numbers = get_photo_id_numbers numbers in
-          (* parts elements after surname and before photo_index *)
-          let first_name = get_first_name photo_indx in
-          {
-            surname = List.nth parts 0 |> String.trim;
-            first_name;
-            photo_id;
-            numbers;
-          })
-
-(** Function to read the index file and obtain the list of items *)
-let read_index_file ic =
-  let rec read_items acc (current_item : item) =
-    try
-      let line = input_line ic in
-      if String.length line > 0 && line.[0] = '\t' then
-        let line = String.trim line in
-        let line =
-          if String.length line > 0 && line.[String.length line - 1] = ',' then
-            String.sub line 0 (String.length line - 1)
-          else line
-        in
-        let numbers = List.map String.trim (String.split_on_char ',' line) in
-        let updated_item =
-          { current_item with numbers = current_item.numbers @ numbers }
-        in
-        read_items acc updated_item
-      else
-        let item = parse_line (String.trim line) in
-        read_items (current_item :: acc) item
-    with
-    | End_of_file -> List.rev (current_item :: acc)
-    | Failure line ->
-        Printf.eprintf "Failed line: %s\n" line;
-        read_items (current_item :: acc)
-          { surname = ""; first_name = ""; photo_id = ""; numbers = [] }
-  in
-  read_items [] empty_item
-
 let main () =
   let usage =
     "Usage: " ^ Filename.basename Sys.argv.(0) ^ " [options] where options are:"
@@ -345,7 +213,7 @@ let main () =
   let oc = open_out out_file in
   if !debug = -1 then Sys.enable_runtime_warnings false;
 
-  let items = read_index_file ic in
+  let items = IndFile.read_items ic in
 
   let entries = merge_index_file items in
 

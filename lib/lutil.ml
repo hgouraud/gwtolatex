@@ -23,7 +23,31 @@ let simple_tag_1 t str =
   (* font-size SWITCHES: must be emitted as {\cmd ...} so the switch
      cannot escape its braces. *)
   let switches = [ ("tiny", "tiny") ] in
+  (* \cmd{...} does not accept a paragraph break in its argument (<b>a<br>b</b>):
+     use the equivalent switch. \underline has none, breaks become spaces. *)
+  let par_switches =
+    [
+      ("i", "itshape");
+      ("b", "bfseries");
+      ("em", "itshape");
+      ("strong", "bfseries");
+      ("tt", "ttfamily");
+      ("big", "larger");
+      ("small", "smaller");
+    ]
+  in
+  let par = Str.regexp "\n[ \t]*\n[ \t\n]*" in
+  let has_par =
+    try
+      ignore (Str.search_forward par str 0);
+      true
+    with Not_found -> false
+  in
   if str = "" then ""
+  else if has_par && List.mem_assoc t par_switches then
+    Format.sprintf "{\\%s %s}" (List.assoc t par_switches) str
+  else if has_par && t = "u" then
+    Format.sprintf "\\underline{%s}" (Str.global_replace par " " str)
   else
     match List.assoc_opt t arg_cmds with
     | Some cmd -> Format.sprintf "\\%s{%s}" cmd str

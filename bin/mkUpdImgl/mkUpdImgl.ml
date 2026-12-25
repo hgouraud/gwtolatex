@@ -144,7 +144,9 @@ let process ich och dict1 _dict2 _dict4 img_ok_list =
           in
           loop image_occ;
           output_string och ";\n")
-      else if line <> "" then output_string och (strip_tr_sp line ^ "\n")
+      else
+        (* keep empty lines: they are LaTeX paragraph breaks *)
+        output_string och (strip_tr_sp line ^ "\n")
     done
   with End_of_file -> ()
 

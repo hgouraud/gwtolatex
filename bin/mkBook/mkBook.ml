@@ -38,7 +38,7 @@ steps are not executed and the process continues whit base rather than base-new.
 - run gw2l/mkTex on base-new and family to create family.tex file
 - run pdflatex on family.tex
 - run tweekIndex on family.ind to adjust/merge index entries
-- run pdflatex to obtain final version
+- run pdflatex again, until page numbers are stable, to obtain final version
 
 (from the old Python solution)
 Make-tweek-index-sorting.py $BASE $FAMILY
@@ -79,7 +79,7 @@ let main () =
       ( "-index",
         Arg.Int (fun x -> index := x),
         " Number of times makeindex is done." );
-      ("-once", Arg.Clear second, " Do not run Pdflatex a second time.");
+      ("-once", Arg.Clear second, " Run Pdflatex only once.");
       ("-dev", Arg.Set dev, " Run in the GitHub repo.");
       ("-debug", Arg.Int (fun x -> debug := x), " Debug traces level.");
       ("-mode", Arg.Int (fun x -> mode := x), " Print tree mode.");
@@ -326,35 +326,37 @@ Inspect %s/tmp/gwc.log for possible errors.|}
     exit 1);
   flush stderr;
 
-  (* might be necessary to process .idx before makeindex *)
+  (* run makeindex and mkTweekInd. Must be done again each time the .idx file
+     changes *)
+  let make_index_file () =
+    Printf.eprintf "Running \027[32mmakeIndex\027[0m for %s\n" !family;
+    let idx_file = String.concat Filename.dir_sep [ "tmp"; !family ^ ".idx" ] in
+    (* makeindex does not like absolute paths! *)
+    let make_index = Printf.sprintf "makeindex %s" idx_file in
+    if !verbose then Printf.eprintf "Commd: %s\n" make_index;
+    flush stderr;
+    let error = Sys.command make_index in
+    if error > 0 then (
+      Printf.eprintf "Error while creating index file (%d)\n\n" error;
+      exit 1);
+    flush stderr;
 
-  (* run makeindex *)
-  Printf.eprintf "Running \027[32mmakeIndex\027[0m for %s\n" !family;
-  let idx_file = String.concat Filename.dir_sep [ "tmp"; !family ^ ".idx" ] in
-  (* makeindex does not like absolute paths! *)
-  let make_index = Printf.sprintf "makeindex %s" idx_file in
-  if !verbose then Printf.eprintf "Commd: %s\n" make_index;
-  flush stderr;
-  let error = Sys.command make_index in
-  if error > 0 then (
-    Printf.eprintf "Error while creating index file (%d)\n\n" error;
-    exit 1);
-  flush stderr;
-
-  (* run mkTweekInd *)
-  if !verbose then Printf.eprintf "Run mkTweekInd\n";
-  let tweek_index_exe = Filename.concat !gw2l_dir "mkTweekInd" in
-  (* makeindex does not like absolute paths! *)
-  let tweek_index =
-    Printf.sprintf "%s %s -family %s" ocmlrparam tweek_index_exe !family
+    (* run mkTweekInd *)
+    if !verbose then Printf.eprintf "Run mkTweekInd\n";
+    let tweek_index_exe = Filename.concat !gw2l_dir "mkTweekInd" in
+    (* makeindex does not like absolute paths! *)
+    let tweek_index =
+      Printf.sprintf "%s %s -family %s" ocmlrparam tweek_index_exe !family
+    in
+    if !verbose then Printf.eprintf "Commd: %s\n" tweek_index;
+    flush stderr;
+    let error = Sys.command tweek_index in
+    if error > 0 then (
+      Printf.eprintf "Error while managing index file (%d)\n\n" error;
+      exit 1);
+    flush stderr
   in
-  if !verbose then Printf.eprintf "Commd: %s\n" tweek_index;
-  flush stderr;
-  let error = Sys.command tweek_index in
-  if error > 0 then (
-    Printf.eprintf "Error while managing index file (%d)\n\n" error;
-    exit 1);
-  flush stderr;
+  make_index_file ();
 
   (* run mkPhotoCredits: the first pdflatex has produced tmp/family.aux with
      the real page of every photo, so the <x PhotoCredits> table can now be
@@ -375,17 +377,37 @@ Inspect %s/tmp/gwc.log for possible errors.|}
     exit 1);
   flush stderr;
 
-  (* run pdflatex second time *)
-  if !second then (
-    Printf.eprintf
-      "Running \027[32mpdfLaTeX\027[0m a \027[32msecond\027[0m time for %s\n"
+  (* run pdflatex again until the table of contents, the references and the
+     index are stable. Two runs are not enough when the table of contents gets
+     longer than what the first run left for it. *)
+  let digests exts =
+    List.map
+      (fun ext ->
+        let f = String.concat Filename.dir_sep [ "tmp"; !family ^ ext ] in
+        if Sys.file_exists f then Digest.file f else "")
+      exts
+  in
+  let max_runs = 6 in
+  let rec rerun n =
+    let refs = digests [ ".aux"; ".toc" ] in
+    let idx = digests [ ".idx" ] in
+    Printf.eprintf "Running \027[32mpdfLaTeX\027[0m again (run %d) for %s\n" n
       !family;
     flush stderr;
     let error = Sys.command make_pdf_file in
     if error > 0 then (
-      Printf.eprintf "Error during second pdflatex run (%d)\n\n" error;
+      Printf.eprintf "Error during pdflatex run %d (%d)\n\n" n error;
       exit 1);
-    flush stderr);
+    let index_changed = digests [ ".idx" ] <> idx in
+    if index_changed then make_index_file ();
+    if index_changed || digests [ ".aux"; ".toc" ] <> refs then
+      if n < max_runs then rerun (n + 1)
+      else
+        Printf.eprintf
+          "Warning: page numbers are still changing after %d pdflatex runs\n" n
+  in
+  if !second then rerun 2;
+  flush stderr;
 
   (* insert annexe *)
   let annex_file =
