@@ -803,6 +803,82 @@ Idées d'améliorations :
 \item Test guillemets : "classiques", « classiques », «\,classiques\,»
 \end{description}
 
+\subsection{Enchaînement et rôle des modules}
+\label{modules}
+
+La fabrication d'un livre est pilotée par \verb|mkBook|, qui lance
+successivement les autres modules de \gwtol{}, les outils de GeneWeb
+et ceux de \LaTeX{}. Pour un livre nommé \verb|famille| et une base nommée
+\verb|base|, l'enchaînement est le suivant :
+
+\begin{verbatim}
+ base
+  |  gwu              (GeneWeb)  exporte la base
+ base.gw
+  |  mkNewGw          ajoute les renvois aux photos
+ base-new.gw
+  |  gwc              (GeneWeb)  crée la base de travail
+ base-new
+  |  mkTex            interroge gwd, traduit HTML en LaTeX
+ famille.tex
+  |  mkUpdImgl        complète les renvois aux photos
+ famille.tex
+  |  pdflatex         première passe
+ famille.idx, .aux, .toc
+  |  makeindex        trie l'index
+  |  mkTweekInd       met l'index en forme
+  |  mkPhotoCredits   insère les crédits photos
+  |  pdflatex         autres passes, jusqu'à stabilité
+ famille.pdf
+  |  append-annex.sh  ajoute l'annexe
+ livres/famille.pdf
+\end{verbatim}
+
+Les trois premières étapes n'ont lieu que si le fichier
+\verb|who_is_where.txt| existe. Sinon, le livre est construit directement à
+partir de \verb|base|. Dans les deux cas, \verb|gwd| doit être en service
+pendant l'exécution de \verb|mkTex|.
+
+\begin{description}[style=nextline]
+\item[mkBook] Chef d'orchestre. Il installe les templates TeX dans
+\verb|bases/etc|, lance chaque étape, s'arrête si l'une d'elles échoue, et
+dépose le résultat dans le dossier des livres. Il se termine avec le code 0
+si le livre est complet, 1 en cas d'échec, et 3 si le livre a été produit mais
+que certaines pages GeneWeb n'ont pas pu être obtenues.
+\item[mkNewGw] Lit \verb|who_is_where.txt| et ajoute, dans les notes de chaque
+personne concernée, la liste des photos où elle apparaît. La base d'origine
+n'est pas modifiée : le résultat est une base distincte, \verb|base-new|.
+\item[mkTex] Module principal. Il lit \verb|famille.txt| ligne à ligne, exécute
+les commandes de mise en page, envoie les requêtes à GeneWeb, et traduit en
+\LaTeX{} les pages HTML reçues. Il dessine aussi les arbres, numérote les photos
+et prépare les entrées de l'index.
+\item[mkUpdImgl] Remplace les repères laissés par \verb|mkNewGw| par la
+description de chaque photo et par son numéro et sa page. C'est une étape séparée,
+car ces numéros ne sont connus qu'une fois tout le livre traité par
+\verb|mkTex|.
+\item[mkTweekInd] Reprend l'index trié par \verb|makeindex| et regroupe, pour
+chaque personne, les pages où elle est citée et les photos où elle apparaît.
+\item[mkPhotoCredits] Construit le tableau des crédits photos demandé par la
+commande \verb|<x PhotoCredits>|. Il ne fait rien si cette commande est absente.
+\item[append-annex.sh] Ajoute le fichier \verb|Annexes.pdf| à la fin du livre,
+s'il existe. Ce script utilise l'outil \verb|cpdf|, à installer dans le dossier
+des bases ; sans lui, le livre est produit sans annexe.
+\item[mkIndex] Outil indépendant, qui n'est pas appelé par \verb|mkBook|.
+Il produit un index général de toute la base (personnes, alias), avec les
+notes où chaque personne est citée. Le résultat, \verb|famille-full-index.txt|,
+est un texte HTML avec des liens, à placer dans une note de GeneWeb.
+\end{description}
+
+La première passe de \verb|pdflatex| détermine les numéros de page.
+Comme la table des matières et l'index peuvent eux-mêmes décaler les pages,
+\verb|pdflatex| est relancé jusqu'à ce que ces numéros ne changent plus
+(six passes au maximum), et l'index est refait chaque fois que c'est nécessaire.
+
+Tous les fichiers intermédiaires sont conservés dans le dossier \verb|bases/tmp|.
+En cas d'erreur, \verb|famille.tex| et \verb|famille.log| sont les premiers à
+consulter, ainsi que \verb|gwc.log| si la création de \verb|base-new| a échoué.
+L'option \verb|-v| de \verb|mkBook| affiche chacune des commandes lancées.
+
 \subsection{Installation, test et exécution}
 
 \gwtol{} est installé à partir de son répertoire GitHub :
