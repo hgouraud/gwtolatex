@@ -32,6 +32,18 @@ mkUpdImgl keeps empty lines, and does not need the data of mkNewGw.
   deux
   \ref{img_ref_7.4.1.2}.2 page \pageref{img_ref_7.4.1.2};
 
+But not before a line break: LaTeX has no line to end after an empty line.
+
+  $ printf 'un\n\n \\\\\ndeux\n\n\ntrois\n' > tmp/f.tex
+  $ mkUpdImgl -family f 2> /dev/null
+  $ cat tmp/f.tmp
+  un
+   \\
+  deux
+  
+  
+  trois
+
 mkUpdImgl fails, without leaving a truncated file, on an unknown image.
 
   $ rm tmp/f.tmp

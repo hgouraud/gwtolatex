@@ -87,13 +87,28 @@ let _output_string_nl oc str =
   output_string oc str;
   output_string oc "\n"
 
+(* \\ or \newline at the start of a line, as in a note with <br>\\ *)
+let is_line_break line =
+  let line = String.trim line in
+  Sutil.start_with "\\\\" 0 line || Sutil.start_with "\\newline" 0 line
+
 let process ich och dict1 img_ok_list =
+  (* Empty lines are LaTeX paragraph breaks: they are kept, but written only
+     when the next line is known. Before a line break they must be dropped, as
+     there is no line to end after a paragraph break ("There's no line here to
+     end"). *)
+  let empty_lines = ref 0 in
+  let flush_empty_lines () =
+    output_string och (String.make !empty_lines '\n');
+    empty_lines := 0
+  in
   try
     while true do
       let line = input_real_line ich |> Sutil.strip_nl in
       if Sutil.start_with "sectionmark" 0 line then
         section_mark := String.sub line 12 (String.length line - 12)
       else if Sutil.start_with "(IMGID" 0 line then (
+        flush_empty_lines ();
         let parts = String.split_on_char ' ' line in
         if List.length parts < 3 then (
           Printf.eprintf "Bad IMGID syntax: %s\n" line;
@@ -149,8 +164,12 @@ let process ich och dict1 img_ok_list =
           loop image_occ;
           output_string och ";\n")
       else
-        (* keep empty lines: they are LaTeX paragraph breaks *)
-        output_string och (strip_tr_sp line ^ "\n")
+        let line = strip_tr_sp line in
+        if line = "" then incr empty_lines
+        else (
+          if is_line_break line then empty_lines := 0;
+          flush_empty_lines ();
+          output_string och (line ^ "\n"))
     done
   with End_of_file -> ()
 
