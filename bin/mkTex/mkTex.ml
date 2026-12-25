@@ -2242,8 +2242,16 @@ let one_http_call conf base och line =
                   output_string och
                     (Format.sprintf "Bad code when fetching %s: %d!\n"
                        (Lutil.escape shown_url) code))
-              else if not (!dry_run || !gwtest) then
-                process_html conf base och body
+              else if not (!dry_run || !gwtest) then (
+                match Hutil.geneweb_alert body with
+                | None -> process_html conf base och body
+                | Some alert ->
+                    incr fetch_errors;
+                    Printf.eprintf "GeneWeb error for %s\n %s\n%!" shown_url
+                      alert;
+                    output_string och
+                      (Format.sprintf "\\textbf{GeneWeb: %s}\\par\n"
+                         (Lutil.escape alert)))
               else ()
           | Error (_, msg) ->
               incr fetch_errors;

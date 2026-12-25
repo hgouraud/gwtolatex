@@ -191,3 +191,24 @@ let get_href line =
   let i = try String.index line '"' with Not_found -> -1 in
   let j = try String.index_from line (i + 1) '"' with Not_found -> -1 in
   if i <> -1 && j <> -1 then String.sub line i (j - i) else ""
+
+(** GeneWeb answers to an impossible request (unknown person or index) with its
+    welcome page, code 200, and the reason in an alert. Return this reason. *)
+let geneweb_alert body =
+  let find s start =
+    try Some (Str.search_forward (Str.regexp_string s) body start)
+    with Not_found -> None
+  in
+  match find {|id="welcome"|} 0 with
+  | None -> None
+  | Some i -> (
+      match find "alert-danger" i with
+      | None -> None
+      | Some i -> (
+          match String.index_from_opt body i '>' with
+          | None -> None
+          | Some i -> (
+              match String.index_from_opt body i '<' with
+              | None -> None
+              | Some j -> Some (String.trim (String.sub body (i + 1) (j - i - 1)))
+              )))

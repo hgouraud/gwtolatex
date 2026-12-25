@@ -237,5 +237,16 @@ let suite =
              test "b?p=a&w=***" "b?p=a&w=hg:pw";
              test "b?p=a;w=;n=b" "b?p=a;w=;n=b";
              test "b?view=x" "b?view=x" );
+           ( "geneweb_alert" >:: fun _ ->
+             let printer = Option.value ~default:"None" in
+             let test aaa bbb =
+               assert_equal ~printer aaa (Hutil.geneweb_alert bbb)
+             in
+             test (Some "Personne inconnue : a b")
+               "<main id=\"welcome\"><div class=\"alert alert-danger\" \
+                role=\"alert\">\n\
+                Personne inconnue : a b<button></button></div>";
+             test None "<main id=\"welcome\"><p>x</p>";
+             test None "<div class=\"alert alert-danger\">x</div>" );
          ];
   ]
