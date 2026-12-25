@@ -99,7 +99,15 @@ let main () =
   Arg.parse speclist anonfun usage;
 
   let ocmlrparam = if !verbose then "OCAMLRUNPARAM=b" else "" in
+  let who_is_where_file =
+    String.concat Filename.dir_sep
+      [ !livres; !family ^ "-inputs"; "who_is_where.txt" ]
+  in
+  (* without who_is_where.txt, there is no image data to add to the base: the
+     book is made from the base itself *)
+  let who = Sys.file_exists who_is_where_file in
   let base_new = !base ^ "-new" in
+  let work_base = if who then base_new else !base in
   Printf.eprintf
     "\nThis is \027[32mmkBook\027[0m version %s on base %s for family %s (%d)\n"
     Sutil.version !base !family !debug;
@@ -135,11 +143,12 @@ let main () =
   (* on excute dans le repo (dev) ou dans bases_dir *)
   if !verbose then Printf.eprintf "Installing TeX templates\n";
 
-  let etc_dir =
-    String.concat Filename.dir_sep [ !bases; "etc"; !base ^ "-new" ]
-  in
+  (* etc/<base>/tex is the first place where gwd looks for templ=tex *)
+  let etc_dir = String.concat Filename.dir_sep [ !bases; "etc"; work_base ] in
   let tex_dir = String.concat Filename.dir_sep [ !dist_dir; "tex" ] in
-  let do_load_tex_files = Format.sprintf "cp -R %s %s" tex_dir etc_dir in
+  let do_load_tex_files =
+    Format.sprintf "mkdir -p %s && cp -R %s %s" etc_dir tex_dir etc_dir
+  in
   let error = Sys.command do_load_tex_files in
   if error > 0 then (
     Printf.eprintf "Error while loading tex templates files (%d)\n" error;
@@ -167,10 +176,6 @@ let main () =
     else gw2l_options
   in
   let gw2l_options =
-    if !base <> "" then Format.sprintf "-base %s" !base :: gw2l_options
-    else gw2l_options
-  in
-  let gw2l_options =
     if !gw_dir <> "" then Format.sprintf "-gw %s" !gw_dir :: gw2l_options
     else gw2l_options
   in
@@ -187,14 +192,10 @@ let main () =
     else gw2l_options
   in
   let gw2l_options = if !verbose then "-v" :: gw2l_options else gw2l_options in
-  let gw2l_options = String.concat " " gw2l_options in
-
-  let who_is_where_file =
-    String.concat Filename.dir_sep
-      [ !livres; !family ^ "-inputs"; "who_is_where.txt" ]
+  let gw2l_options_for base =
+    String.concat " " (Format.sprintf "-base %s" base :: gw2l_options)
   in
-  let _who = Sys.file_exists who_is_where_file in
-  let who = true in
+
   if who then (
     (* Create base.gw file *)
     if !verbose then Printf.eprintf "Create %s.gw file\n" !base;
@@ -215,7 +216,8 @@ let main () =
     if !verbose then Printf.eprintf "Make new %s-new.gw file\n" !base;
     let make_new_gw = Filename.concat !dist_dir "mkNewGw" in
     let make_new_gw_file =
-      Format.sprintf "%s %s %s\n" ocmlrparam make_new_gw gw2l_options
+      Format.sprintf "%s %s %s\n" ocmlrparam make_new_gw
+        (gw2l_options_for !base)
     in
     if !verbose then Printf.eprintf "Commd: %s\n" make_new_gw_file;
     flush stderr;
@@ -251,12 +253,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
   if !verbose then Printf.eprintf "Run MkTeX\n";
   flush stderr;
   let mkTex_exe = Filename.concat !gw2l_dir "mkTex" in
-  let gw2l_options =
-    Str.global_replace
-      (Str.regexp ("-base " ^ !base))
-      ("-base " ^ !base ^ if who then "-new" else "")
-      gw2l_options
-  in
+  let gw2l_options = gw2l_options_for work_base in
   let out_file = String.concat Filename.dir_sep [ "tmp"; !family ^ ".tex" ] in
   let make_tex_file =
     Format.sprintf "%s %s -o %s %s" ocmlrparam mkTex_exe out_file gw2l_options
@@ -264,7 +261,9 @@ Inspect %s/tmp/gwc.log for possible errors.|}
   if !verbose then Printf.eprintf "Commd: %s\n" make_tex_file;
   flush stderr;
   let error = Sys.command make_tex_file in
-  if error > 0 then (
+  (* some GeneWeb pages are missing: go on, but say so at the end *)
+  let incomplete = error = Sutil.exit_incomplete in
+  if error > 0 && not incomplete then (
     Printf.eprintf "Error while creating .tex file (%d)\n" error;
     exit 1);
   flush stderr;
@@ -274,12 +273,6 @@ Inspect %s/tmp/gwc.log for possible errors.|}
   if !verbose then Printf.eprintf "Run MkUpdImgl\n";
   flush stderr;
   let mkUpdImgl_exe = Filename.concat !gw2l_dir "mkUpdImgl" in
-  let gw2l_options =
-    Str.global_replace
-      (Str.regexp ("-base " ^ !base))
-      ("-base " ^ !base ^ if who then "-new" else "")
-      gw2l_options
-  in
   let upd_tex_file = Format.sprintf "%s  %s" mkUpdImgl_exe gw2l_options in
   if !verbose then Printf.eprintf "Commd: %s\n" upd_tex_file;
   flush stderr;
@@ -291,7 +284,7 @@ Inspect %s/tmp/gwc.log for possible errors.|}
   let out_file = String.concat Filename.dir_sep [ "tmp"; !family ^ ".tmp" ] in
   let out_file2 = String.concat Filename.dir_sep [ "tmp"; !family ^ ".tex" ] in
   (try Sys.rename out_file out_file2
-   with Failure e ->
+   with Sys_error e ->
      let _ = Printf.eprintf "Error while renaming .tmp file (%s)\n" e in
      exit 1);
 
@@ -443,6 +436,15 @@ Inspect %s/tmp/gwc.log for possible errors.|}
   Printf.eprintf "\027[32mResult\027[0m file is in %s\n" final_pdf_file;
   Printf.eprintf "\027[32mProcess time\027[0m is %s s\n"
     (show_process_time start_time);
+  if incomplete then (
+    Printf.eprintf
+      "\027[31mWarning\027[0m: the book is INCOMPLETE, some GeneWeb pages \
+       could not be fetched (is gwd running?)\n";
+    exit Sutil.exit_incomplete);
   flush stderr
 
-let () = try main () with e -> Printf.eprintf "%s\n" (Printexc.to_string e)
+let () =
+  try main ()
+  with e ->
+    Printf.eprintf "%s\n" (Printexc.to_string e);
+    exit 1

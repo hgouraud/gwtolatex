@@ -87,7 +87,7 @@ let _output_string_nl oc str =
   output_string oc str;
   output_string oc "\n"
 
-let process ich och dict1 _dict2 _dict4 img_ok_list =
+let process ich och dict1 img_ok_list =
   try
     while true do
       let line = input_real_line ich |> Sutil.strip_nl in
@@ -104,7 +104,11 @@ let process ich och dict1 _dict2 _dict4 img_ok_list =
           let key_parts = List.filteri (fun i _ -> i >= 2) parts in
           let _key_str = String.concat " " key_parts |> Sutil.strip_c ')' in
           let anx_page, _desc, _fname, _key_l, _key_l_2, image_occ =
-            Hashtbl.find dict1 image_id
+            match Hashtbl.find_opt dict1 image_id with
+            | Some image -> image
+            | None ->
+                failwith
+                  (Printf.sprintf "image %d is not in who_is_where.txt" image_id)
           in
           let rec loop image_occ =
             match image_occ with
@@ -194,9 +198,6 @@ let main () =
   let in_file = String.concat Filename.dir_sep [ "tmp"; !family ^ ".tex" ] in
   let out_file = String.concat Filename.dir_sep [ "tmp"; !family ^ ".tmp" ] in
 
-  let ic = open_in in_file in
-  let oc = open_out out_file in
-
   if !debug = -1 then Sys.enable_runtime_warnings false;
 
   if !verbose then Printf.eprintf "Read images dictionnaries\n";
@@ -205,18 +206,23 @@ let main () =
   let in_channel = open_in_bin "dict1.dat" in
   let dict1 = Marshal.from_channel in_channel in
   close_in in_channel;
-  let in_channel = open_in_bin "dict2.dat" in
-  let dict2 = Marshal.from_channel in_channel in
-  close_in in_channel;
-  let in_channel = open_in_bin "dict4.dat" in
-  let dict4 = Marshal.from_channel in_channel in
-  close_in in_channel;
   let in_channel = open_in_bin "list1.dat" in
   let img_ok_list = Marshal.from_channel in_channel in
   close_in in_channel;
 
-  process ic oc dict1 dict2 dict4 img_ok_list;
+  let ic = open_in in_file in
+  let oc = open_out out_file in
+  (try process ic oc dict1 img_ok_list
+   with e ->
+     (* do not leave a truncated file which could be taken for the book *)
+     close_out_noerr oc;
+     Sys.remove out_file;
+     raise e);
   close_in ic;
   close_out oc
 
-let () = try main () with e -> Printf.eprintf "%s\n" (Printexc.to_string e)
+let () =
+  try main ()
+  with e ->
+    Printf.eprintf "%s\n" (Printexc.to_string e);
+    exit 1

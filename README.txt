@@ -117,6 +117,14 @@ additional images reference data obtained from the
 Creation of this new base may fail if you introduce naming discrepancies
 in this who_is_where file. Capitals and accents must be strictly observed.
 
+If "livres/family-inputs/who_is_where.txt" does not exist, this step is
+skipped and the book is made from the base itself.
+
+mkBook exits with code 0 if the book is complete, 1 in case of failure, and 3
+if the book was produced but some GeneWeb pages could not be fetched.
+
+"dune build @runtest" runs the tests. They do not need gwd nor LaTeX.
+
 To run a test case
 - run "./setup-test.sh" to create a temporary test base in the gwtolatex folder
 - run "./run-test.sh" should create ./gwtolatex/livres/test.pdf which is the

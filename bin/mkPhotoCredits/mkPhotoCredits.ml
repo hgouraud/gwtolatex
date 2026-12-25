@@ -197,4 +197,8 @@ let main () =
     (if show_nc then " (listed)" else " (hidden)");
   flush stderr
 
-let () = try main () with e -> Printf.eprintf "%s\n" (Printexc.to_string e)
+let () =
+  try main ()
+  with e ->
+    Printf.eprintf "%s\n" (Printexc.to_string e);
+    exit 1

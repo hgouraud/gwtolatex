@@ -21,6 +21,10 @@ You should be in the bases directory and should execute ./gwd2l_dist/mkBook [par
   in
   input_line ic
 
+(* exit code of mkTex and mkBook when the output was produced, but some GeneWeb
+   pages could not be fetched *)
+let exit_incomplete = 3
+
 let partics =
   [
     "d'";

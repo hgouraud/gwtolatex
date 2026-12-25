@@ -613,4 +613,8 @@ let main () =
     Printf.eprintf "Cannot open base %s\n" bname;
     exit 1
 
-let () = try main () with e -> Printf.eprintf "%s\n" (Printexc.to_string e)
+let () =
+  try main ()
+  with e ->
+    Printf.eprintf "%s\n" (Printexc.to_string e);
+    exit 1

@@ -2205,6 +2205,9 @@ let extract_quoted line =
       | Some e when e > b + 1 -> Some (String.sub line (b + 1) (e - b - 1))
       | Some _ -> None (* "" empty url *))
 
+(* number of GeneWeb pages which could not be fetched *)
+let fetch_errors = ref 0
+
 let one_http_call conf base och line =
   match extract_quoted line with
   | None ->
@@ -2235,6 +2238,7 @@ let one_http_call conf base och line =
           match resp with
           | Ok { Ezcurl.code; body; _ } ->
               if bad_code code then (
+                incr fetch_errors;
                 Printf.eprintf "bad code when fetching %s: %d\n%!" url code;
                 if not !gwtest then
                   output_string och
@@ -2244,6 +2248,7 @@ let one_http_call conf base och line =
                 process_html conf base och body
               else ()
           | Error (_, msg) ->
+              incr fetch_errors;
               Printf.eprintf "error when fetching %s\n %s\n%!" url
                 (Lutil.escape msg);
               output_string och
@@ -2882,10 +2887,18 @@ let main () =
     if not !gwtest then
       write_photocredits fname_out !photocredits portrait_recs !show_no_credits;
     if not !gwtest then
-      sync_who_is_where img_file !used_images !used_portraits !who_existed
+      sync_who_is_where img_file !used_images !used_portraits !who_existed;
+    if !fetch_errors > 0 then (
+      Printf.eprintf "mkTex: %d GeneWeb page(s) could not be fetched\n%!"
+        !fetch_errors;
+      exit Sutil.exit_incomplete)
   with e ->
     Printf.eprintf "Fatal error: %s\n%s%!" (Printexc.to_string e)
       (Printexc.get_backtrace ());
     exit 2
 
-let () = try main () with e -> Printf.eprintf "%s\n" (Printexc.to_string e)
+let () =
+  try main ()
+  with e ->
+    Printf.eprintf "%s\n" (Printexc.to_string e);
+    exit 1

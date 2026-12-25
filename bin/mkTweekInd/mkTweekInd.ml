@@ -224,7 +224,7 @@ let main () =
           let main =
             if List.length entry.numbers_main > 0 then
               let plural =
-                if List.length entry.numbers_main > 1 then "s" else ""
+                if IndFile.several_pages entry.numbers_main then "s" else ""
               in
               Format.sprintf " page%s %s" plural
                 (String.concat ", " entry.numbers_main)
@@ -257,7 +257,9 @@ let main () =
               let photos =
                 List.map
                   (fun (n, p_l) ->
-                    let plural = if List.length p_l > 1 then "s" else "" in
+                    let plural =
+                      if IndFile.several_pages p_l then "s" else ""
+                    in
                     Format.sprintf "%s page%s %s" n plural
                       (String.concat ", " p_l))
                   photos
@@ -352,8 +354,9 @@ let main () =
         (Format.sprintf "%s%s%s%s :%s\n"
            (* account for "surname = \item Surname ..." *)
            (let head =
-              if String.length (Name.lower surname) > 6 then
-                (Name.lower surname).[6]
+              (* first letter after "item " *)
+              if String.length (Name.lower surname) > 5 then
+                (Name.lower surname).[5]
               else ' '
             in
             if head <> !prev_head then (
@@ -371,4 +374,8 @@ let main () =
   let _ = Sys.command move_index_back in
   ()
 
-let () = try main () with e -> Printf.eprintf "%s\n" (Printexc.to_string e)
+let () =
+  try main ()
+  with e ->
+    Printf.eprintf "%s\n" (Printexc.to_string e);
+    exit 1

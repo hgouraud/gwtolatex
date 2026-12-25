@@ -22,6 +22,11 @@ let is_page s =
       is_nbr (String.sub s 0 i)
       && is_nbr (String.sub s (i + 2) (String.length s - i - 2))
 
+let several_pages = function
+  | [] -> false
+  | [ p ] -> Sutil.contains p "--"
+  | _ -> true
+
 (* [split_pages parts] separates the text of an entry from the page
    references which end it. Only the trailing references are pages. *)
 let split_pages parts =
