@@ -487,8 +487,7 @@ arbres et les liens. \\
 \bottomrule
 \endfoot
 
-\label{fontsize}
-\cmd{FontSize} & chaîne & Fixe la taille de police (\cmd{fontsize}) ; \cmd{off},
+\cmd{FontSize}\label{fontsize} & chaîne & Fixe la taille de police (\cmd{fontsize}) ; \cmd{off},
 \cmd{Off} ou vide la neutralise. \\
 \addlinespace
 
@@ -613,16 +612,17 @@ générations au maximum. Pour faciliter la lecture des descendances plus riches
 la fonction HighLight ci-dessus permet de surligner les personnes
 qui font l'objet d'un arbre détaillé (le traditionnel «\,qui suit\,» des généalogies).
 Les lignes :
-\begin{verbatim}
+% [%]: pour que ces chaines ne soient pas remplacées par mkTex
+\begin{Verbatim}[commandchars=!\[\],fontsize=\footnotesize]
 <x Chapter Listes de descendants>
 \label{descendance}
 <x HighLight Dupont, Léon>
-<a href="http://127.0.0.1:2317/%%%BASE%%%?m=D;p=leon+françois;n=dupont;v=4;t=L;
+<a href="http://127.0.0.1:2317/%%[%]BASE%%%?m=D;p=leon+françois;n=dupont;v=4;t=L;
    spouses=on;parents=on;templ=tex;w=hg:%%%PASSWD%%%">Famille Dupont</a>Dupont (Famille)
-<a href="http://127.0.0.1:2317/%%%BASE%%%?m=D;p=leon;n=dupont;v=4;t=L;
+<a href="http://127.0.0.1:2317/%%[%]BASE%%%?m=D;p=leon;n=dupont;v=4;t=L;
    spouses=on;parents=on;templ=tex;w=hg:%%%PASSWD%%%">Famille Léon Dupont</a>Dupont, Léon (Famille)
 <x HighLight off>
-\end{verbatim}
+\end{Verbatim}
 donnent le résultat de la page \pageref{descendance}.
 
 \item[Page perso] Affiche les prénoms complets et alias, puis
@@ -759,7 +759,7 @@ Voir la page \pageref{leondupont} pour un exemple.
 Sans avoir recours à la reconnaissance des visages, \gwtol{} se propose de
 rajouter dans l'index la référence des photos où les personnes référencées
 dans l'index apparaissent. Pour ce faire, \gwtol{} s'appuie sur le fichier
-«\,famille-inputs/who-is-where.txt\,» que l'utilisateur aura préparé.
+\verb|famille-inputs/who_is_where.txt| que l'utilisateur aura préparé.
 La structure de ce fichier est la suivante :
 
 \begin{verbatim}
@@ -792,7 +792,7 @@ Cette annexe a sa propre numérotation de pages.
 
 \subsection{La totalité du fichier test.txt}
 
-Voir \verb|\gwtol{}/livres/test.txt|
+Voir \verb|gwtolatex/livres/test.txt|
 
 \subsection{Améliorations}
 
@@ -882,9 +882,11 @@ L'option \verb|-v| de \verb|mkBook| affiche chacune des commandes lancées.
 \subsection{Installation, test et exécution}
 
 \gwtol{} est installé à partir de son répertoire GitHub :
-\verb|git clone https://github.com/hgouraud/\gwtol{}|
+\begin{verbatim}
+git clone https://github.com/hgouraud/gwtolatex
+\end{verbatim}
 suivi par
-\verb|ocaml configure.ml|, \verb|make distrib| or \verb|make install|
+\verb|ocaml configure.ml|, \verb|make distrib| ou \verb|make install|
 
 Ces deux dernières commandes construisent un répertoire \verb|gw2l_dist| qui
 contient tous les éléments nécessaires au fonctionnement de \gwtol{}.
@@ -912,11 +914,12 @@ cd dossier_des_bases
 
 Le répertoire \verb|dossier_livres| contient le fichier \verb|famille.txt|
 et un dossier
-\verb|famille-input| contenant \verb|who-is-where.txt| (optionnel),
+\verb|famille-inputs| contenant \verb|who_is_where.txt| (optionnel),
 le fichier (optionnel) \verb|Annexes.pdf|
 et les fichiers éventuels appelés avec la commande \verb|<x Input fichier>|.
-Dans ces fichiers, les chaines de caractères \verb|%%%LIVRES%%%| et
-\verb|%%%BASE%%%| seront remplacées par les valeurs des paramètres
+% Ne pas écrire ces chaines telles quelles ici : elles seraient remplacées.
+Dans ces fichiers, les chaines de caractères \cmd{\%\%\%LIVRES\%\%\%} et
+\cmd{\%\%\%BASE\%\%\%} seront remplacées par les valeurs des paramètres
 \verb|-livres| et \verb|-base|. Dans \verb|famille.txt|, la chaine
 \verb|%%%PASSWD%%%| est remplacée par la valeur de \verb|-passwd|, mais
 seulement dans les lignes \verb|<a ...>| et \verb|<b ...>|, pour que le mot de
@@ -925,7 +928,7 @@ passe n'apparaisse jamais dans le livre.
 ATTENTION : la première étape du processus de fabrication du «\,livre\,»
 construit une nouvelle version de la base utilisée dans laquelle les
 données de référence croisées des images ont été ajoutées à l'aide du
-fichier \verb|who-is-where.txt|.
+fichier \verb|who_is_where.txt|.
 Cette création échouera si des divergences de noms (majuscules, accents)
 existent entre la base d'origine et ce fichier.
 
